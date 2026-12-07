@@ -1,22 +1,20 @@
 IPS11 Statistical learning and computational statistics for environmental problems
 Chair and organizer: Wesley Burr
 
-Frequency Domain Resampling for Gridded Spatial Data
-[Link to Slides](slides/Soutir_HFDB_Slides.pdf)
+Frequency Domain Resampling for Gridded Spatial Data  [Link to Slides](slides/Soutir_HFDB_Slides.pdf)
+
 Soutir Bandyopadhyay
 
-Inference for dynamic environmental processes with gappy, missing, and irregularly monitored time series
-[Link to Slides](slides/Sourav_Irregular_Talk.pptx)
+Inference for dynamic environmental processes with gappy, missing, and irregularly monitored time series  [Link to Slides](slides/Sourav_Irregular_Talk.pptx)
+
 Sourav Das
 
-Calibrated neural Bayes inference with incomplete spatial data
-[Link to Slides](slides/Dan_Talk.pdf)
+Calibrated neural Bayes inference with incomplete spatial data  [Link to Slides](slides/Dan_Talk.pdf)
+
 Dan Leonte
 
-Transfer Function Regression Models in Environmental Health
-[Link to Slides](index.html)
+Transfer Function Regression Models in Environmental Health  [Link to Slides](index.html)
+
 Wesley Burr
 
-Room 309
-
-Slides are included here in this repo for the other speakers, in the folder /slides.
+Slides are included here in this repo for the other speakers, in the folder /slides, and linked above.
