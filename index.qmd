@@ -90,7 +90,7 @@ variates.
 
 The transfer function model is fairly trivially extended to the case of
 multiple predictors: it's a *complex* multiple regression, by frequency. 
-In actually, we solve it using complex linear algebra routines (LINPACK works 
+In actuality, we solve it using complex linear algebra routines (LINPACK works 
 fine). 
 
 ## The Idea
