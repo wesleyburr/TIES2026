@@ -236,7 +236,7 @@ noise distribution for that particular response/predictor combination.
 
 ## One Specific Example
 
-![](no2_006_o3_007_dens.png){width=80%}
+![](no2_006_o3_007_dens.png){width=70%}
 
 ## NHST
 
