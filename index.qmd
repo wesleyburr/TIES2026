@@ -214,7 +214,7 @@ when relatedness is measured frequency-by-frequency, individual random
 alignments can produce outsized results.
 
 <centering>
-![](noise_allCD_allresp_allMod.png){width=65%}
+![](noise_allCD_allresp_allMod.png){width=60%}
 </centering>
 
 ## Let's Wave Our Hands Vigorously Now
@@ -236,7 +236,7 @@ noise distribution for that particular response/predictor combination.
 
 ## One Specific Example
 
-![](no2_006_o3_007_dens.png){width=70%}
+![](no2_006_o3_007_dens.png){width=50%}
 
 ## NHST
 
