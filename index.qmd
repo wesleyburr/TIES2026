@@ -139,7 +139,7 @@ $$
 
 with $s^2$ the time series variance; $S(f_j)$ the spectrum at frequency $f_j$,
 and the set $\{ R_j^2 \}$ being the frequency-wise measurements of explained
-variation, calculated from the complex regression.
+variation.
 
 ## An Estimator
 
@@ -214,7 +214,7 @@ when relatedness is measured frequency-by-frequency, individual random
 alignments can produce outsized results.
 
 <centering>
-![](noise_allCD_allresp_allMod.png){width=85%}
+![](noise_allCD_allresp_allMod.png){width=65%}
 </centering>
 
 ## Let's Wave Our Hands Vigorously Now
