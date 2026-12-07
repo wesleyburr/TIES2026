@@ -14,7 +14,7 @@ Sourav Das
 
 Dan Leonte
 
-#### Transfer Function Regression Models in Environmental Health  [Link to Slides](index.html)
+#### Transfer Function Regression Models in Environmental Health  [Link to Slides](https://wesleyburr.github.io/TIES2026/)
 
 Wesley Burr
 
