@@ -1,0 +1,314 @@
+---
+title: "Transfer Function Models in Environmental Health"
+author: "Wesley S. Burr <br>  (joint with D. Riegert, G. Takahara and H.H. Shin)"
+editor: source
+execute: 
+  echo: true
+format:
+  revealjs:
+    html-math-method: katex
+    theme: default
+    margin: 0.05
+    incremental: false
+    logo: TUPMS.png
+    css: style.css
+    pdf-separate-fragments: false
+    auto-stretch: false
+    slide-number: false
+slide-number: true
+smaller: false
+---
+
+## Concept
+
+Before fitting and/or tuning models in environmental epidemiology, we often
+perform traditional or novel variable selection on the set of covariates. 
+
+<br/>
+
+This is challenging when the predictors and response are time series. We must
+acknowledge that the idea of "accounting" for the temporal dependency is a 
+polite fiction, at best. 
+
+<br/>
+
+Let's talk about how transfer functions can be used to accomplish this task
+in a clean, coherent way, while providing access to additional tools for
+understanding the relationships between the predictor variables and the
+response.
+
+## Setting the Stage
+
+Consider a regression framework, most often fit inside a Generalized Linear or Additive
+Model structure. We might have
+
+$$
+y_i = \beta_0 + \sum_{j=1}^{J} \beta_j x_{ij} + \sum_{k=1}^{K} \sum_{m=1}^{m_k} \gamma_{mk} f_{mk}(x_{ik}) + \epsilon_i
+$$
+
+with some $J$ linear predictors, some $K$ smooth functional forms (e.g.,
+splines or basis functions of some sort), and an error term. 
+
+<br/>
+
+Traditional environmental epidemiology approaches use "smooth functions of time"
+in that second set, to account for some of the timescale variation and approximate
+serially uncorrelated predictor series.
+
+## So What's a Transfer Function?
+
+In simplest form, a transfer function is a complex quotient as a function
+of frequency. If the Fourier transforms of $y$ and $x$ are:
+
+$$
+Y(f) = \mathcal{F}(y)(f) \qquad \text{and} \qquad X(f) = \mathcal{F}(x)(f)
+$$
+
+then a transfer function is the frequency-wise solution to:
+
+$$
+Y(f) = H(f) \cdot X(f)
+$$
+
+(note that in the periodogram/Fourier transform case, this is just a complex
+quotient)
+
+## Robust Version
+
+For robustness, we use a quadratic estimator of each of the spectral densities
+(specifically, Thomson's adaptively reweighted multitaper). This gives
+a formal complex regression at each $f$, with :
+
+$$
+Y(f_0) = d_{f_0} \cdot X(f_0) + \epsilon_{f_0},
+$$
+
+where $Y$ and $X$ are $K$-dimensional complex vector-valued
+variates. 
+
+<br/>
+
+The transfer function model is fairly trivially extended to the case of
+multiple predictors: it's a *complex* multiple regression, by frequency. 
+In actually, we solve it using complex linear algebra routines (LINPACK works 
+fine). 
+
+## The Idea
+
+Most of the theory for transfer functions used in 
+this way was developed by Thomson and Chave in the 90s, and they're fairly
+standard tools in magnetotellurics and oceanography.
+
+<br/>
+
+Our spin: we want to use these tools, but we also want to perform variable
+selection along the way. We **also** don't start with three (often orthogonal)
+axes from magnetic
+field instrumentation: we start with partially correlated environmental
+covariates (e.g., temperature, ambient ozone concentration).
+
+## Pseudo-$R^2$
+
+In classical regression, $R^2$ is a measurement of explained variation, 
+measured on $[0, 1]$. The definition extends to complex regression in 
+a straightforward way. 
+
+<br/>
+
+The trick becomes that we have $N_q + 1$ complex regressions, each one fitting
+the eigencoefficients of the predictors to the eigencoefficients of the
+response variable. So technically speaking, we have $N_q + 1$ measurements
+of $R^2$, one for each Fourier frequency. 
+
+## (Weighted) Pseudo-$R^2$
+
+How should we combine these $N_q + 1$ estimates?
+
+Philosophically, a power spectrum (the modulus of the spectral density)
+is a decomposition of variance. And
+$R^2$ is supposed to measure *explained* variance.
+
+<br/>
+
+So consider the
+weighted mean of the frequency-wise estimates of $R^2$:
+
+$$
+\widehat{R^2} = \frac{1}{s^2} \sum_{j=0}^{N_q} R_j^2 \cdot S(f_j),
+$$
+
+with $s^2$ the time series variance; $S(f_j)$ the spectrum at frequency $f_j$,
+and the set $\{ R_j^2 \}$ being the frequency-wise measurements of explained
+variation, calculated from the complex regression.
+
+## An Estimator
+
+This is a very *ad hoc* estimator. The development of it makes sense, it 
+works (seemingly very
+well), and the underlying theory for the frequency-at-a-time individual $R^2$s 
+is as solid as classical regression. The combination is intuitive. 
+
+<br/>
+
+In simulation testing, incoherent time series give results which are 
+distributed near zero; highly coherent time series give results which are
+near one; and in-between give results which are distributed as you expect. 
+It is a future project to nail this down theoretically.
+
+## The Application
+
+The reason for developing this tool was to have a lever to perform
+variable selection on environmental covariates. 
+
+<br/>
+
+To do this, we consider the power set from a set of possible
+predictors (seven in total). Each combination is fit to a common
+response; for today, let the response to be ground-level
+atmospheric concentration of ozone, $O_3$. 
+
+<br/>
+
+Then for each predictor, we consider the set of models which contain
+that predictor, and the paired set of models which match those models
+with one change - the exclusion of the chosen predictor.
+
+## An Example
+
+* Ozone, $O_3$ as response
+* PM$_{2.5}$, particulate matter 2.5 microns or smaller, as predictor of interest
+* $2^6$ paired models
+
+An example of such a paired model might be:
+
+* NO$_2$, temperature, humidity, pressure, and PM$_{2.5}$
+* NO$_2$, temperature, humidity and pressure
+
+So each choice of response and predictor produces 64 $\Delta R^2$
+values; they are jointly our estimates of the proportion of the 
+variation in Ozone that is explained by $PM_{2.5}$.
+
+## Scale the Problem
+
+Now take snapshots of thousands of station pairs (geographically co-located 
+climate station and NAPS-integrated air pollution surveillance station),
+over multiple decades; each contributes a warm season data set of length 
+$\sim 6$ months. In
+total we have 44,394 such station pairs between 1980 and 2019 from 
+across Canada.
+
+<br/>
+
+The variable selection we wish to perform is at the national level: which
+variables are most relevant for explaining a given pollutant? This is
+a sort of measurement of relatedness - think of it as a pseudo-correlation,
+where high degrees of relatedness would indicate collinearity and problems
+in traditional models. 
+
+## Final Piece of the Puzzle
+
+While theoretically the addition of additive white Gaussian noise
+as an additional predictor to a time series model should have expected
+contribution zero, this is typically only **true in expectation**. Empirically,
+when relatedness is measured frequency-by-frequency, individual random
+alignments can produce outsized results.
+
+<centering>
+![](noise_allCD_allresp_allMod.png){width=85%}
+</centering>
+
+## Let's Wave Our Hands Vigorously Now
+
+If you're still with me at this point, one final bit of vigorous handwaving.
+
+<br/>
+
+Consider the distribution of $\Delta R^2$ upon the inclusion of AWGN as
+an additional predictor (theoretical distribution is almost certainly a
+non-central $\chi^2$ - future work!). 
+
+<br/>
+
+Pool the thousands or tens of thousands of station-pair-year-level $\Delta R^2$
+results by station and rural/urban status in a hierarchical Bayesian model. 
+Extract the posterior median $\Delta R^2$. Compare it to the empirical
+noise distribution for that particular response/predictor combination. 
+
+## One Specific Example
+
+![](no2_006_o3_007_dens.png){width=80%}
+
+## NHST
+
+Consider this as a form of N-P NHST: under the null hypothesis that there is no
+association (in a time series sense - incoherent) between a given response
+variable and a given predictor variable, the distribution of the $\Delta R^2$
+values for the addition of that predictor **should** follow the distribution
+obtained from the AWGN case, which truly is that case. 
+
+<br/>
+
+The posterior median will stand in as our sample statistic.
+
+<br/>
+
+Conclude by measuring the classical p-value for the posterior median against the observed
+empirical noise distribution.
+
+## Results
+
+![](table.png){width=105%}
+
+
+## Plug-In Principle Writ Large
+
+This method is what happens when you need a method to make a decision, and
+the working objects are messy and ill-understood. 
+
+<br/>
+
+Time series are **not** linear predictors. Their associations **cannot**
+be understood in the time domain using serial correlation and tools developed
+100 years ago. 
+
+<br/>
+
+Taking transfer functions, a well-understood but applied-selectively tool,
+extending them to allow for estimation of explained variation in a variable
+selection context, developing a simulation estimate of the impact of 
+adding noise to the regression, and then comparing a large-scale data
+analysis to that noise distribution, we **can make decisions**. 
+
+<br/>
+
+
+## Plug-In Principle Writ Large
+
+Specifically, we can make decisions for thousands of stations simultaneously
+as to whether a specific predictor **should** be included in a model to 
+explain another environmental covariate, or jointly with such a covariate.
+
+<br/>
+
+Good decisions? You may have thoughts. 
+
+<br/>
+
+At least, in my opinion, the decision pathway is coherent!
+
+## Funding, Collaborators
+
+This ongoing project has been funded by Health Canada (Grant Contract
+\#1000247420), administered by **Dr. Hwashin H. Shin** (Population Studies Division, 
+Health Canada), and has had contributions from **David Riegert** (Trent University)
+and **Dr. Glen Takahara** (Queen's University).
+
+<br/>
+
+Some portions of the work cross over with research funded by the National
+Science and Engineering Research Council (NSERC) discovery grants of
+Takahara (RGPIN-2019-06751) and Burr (RGPIN-2024-04420).
+
+<br/>
+
+Contact me: **wesleyburr@trentu.ca**
